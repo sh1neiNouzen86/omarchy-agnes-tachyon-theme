@@ -6,7 +6,7 @@ BIN      ?= $(HOME)/.local/bin
 ROWS     ?= 72
 GIF      ?= lib/agnes_tachyon_dance.gif
 EFFECT   ?=
-VENV     := .venv
+VENV     ?= .venv
 FRAMES   := lib/frames.json.gz
 LAUNCHER := omarchy-tachyon-screensaver
 
@@ -18,7 +18,8 @@ help: ## list the targets
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  make %-14s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "  Variables: ROWS=$(ROWS) (figure height in cells)  GIF=$(GIF)  EFFECT=<ttfx effect for 'run'>"
-	@echo "  Typical:   make frames install        after changing build.py or the GIF"
+	@echo "  Typical:   make install               builds frames if needed"
+	@echo "             make frames install        to force a frame rebuild"
 	@echo "             make install               after changing player.py or the launcher"
 	@echo "             make hook                  once, to use it on idle and from the menu"
 
@@ -37,17 +38,20 @@ $(VENV)/bin/python:
 	python3 -m venv $(VENV)
 	$(VENV)/bin/pip install -q numpy
 
-frames: $(VENV)/bin/python ## rebuild lib/frames.json.gz from the GIF (ROWS=72 GIF=...)
+frames: ## rebuild lib/frames.json.gz from the GIF (ROWS=72 GIF=...)
 	@command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "frames needs ffmpeg and ffprobe" >&2; exit 1; }
-	$(VENV)/bin/python lib/build.py $(GIF) $(ROWS) | head -1
+	@$(MAKE) $(VENV)/bin/python
+	$(VENV)/bin/python lib/build.py $(GIF) $(ROWS) > /dev/null
+	@echo "Built $(FRAMES)"
 
-install: deps check ## install the launcher and the player + frames
+$(FRAMES): lib/build.py $(GIF)
+	@$(MAKE) frames
+
+install: deps check $(FRAMES) ## build missing frames, then install launcher and player
 	install -d $(SHARE) $(BIN)
 	install -m 644 lib/player.py $(FRAMES) $(SHARE)/
 	install -m 755 bin/$(LAUNCHER) $(BIN)/
 	@rm -f $(SHARE)/build.py $(SHARE)/agnes_tachyon_dance.gif
-	@if [ lib/build.py -nt $(FRAMES) ] || [ $(GIF) -nt $(FRAMES) ]; then \
-	  echo "note: $(FRAMES) is older than build.py or the GIF; run 'make frames install'"; fi
 	@echo "Installed. Try: make run"
 
 hook: install ## use it on idle and from the menu (clones omarchy.idle, restarts the shell if it changed)

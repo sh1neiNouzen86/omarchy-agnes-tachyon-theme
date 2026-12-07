@@ -13,7 +13,7 @@ effect (random of 33)  ->  dance x2 (~6 s)  ->  dissolve  ->  next effect ...
 
 ```bash
 make help            # list the targets
-make install         # launcher -> ~/.local/bin, player + frames -> ~/.local/share/tachyon-ascii
+make install         # build frames if needed, then install the launcher and player
 make run             # try it now (EFFECT=beams to pin an effect)
 make hook            # once: use it on idle and from the menu instead of Omarchy's
 ```
@@ -23,7 +23,7 @@ make hook            # once: use it on idle and from the menu instead of Omarchy
 | `make deps` | Check the runtime tools: `foot ttfx hyprctl jq python3 awk flock pgrep pkill` |
 | `make check` | Syntax-check the launcher and the Python files |
 | `make frames` | Rebuild `lib/frames.json.gz` from the GIF (`ROWS=72`, `GIF=...`). Creates `.venv` with numpy on first use; needs `ffmpeg` |
-| `make install` | Install the launcher and the player + frames. Warns if the frames are older than `build.py` or the GIF |
+| `make install` | Build missing or outdated frames, then install the launcher and player. The first build needs Python venv, numpy, ffmpeg and ffprobe |
 | `make hook` | Idle and the System > Screensaver menu row start this instead of Omarchy's (restarts the shell if it changed anything) |
 | `make unhook` | Undo `hook`: Omarchy's own screensaver and menu row come back |
 | `make restart-shell` | Restart the Omarchy shell (loads edits to the idle service) |
@@ -108,11 +108,10 @@ not yet on a physical second display.
 | `bin/omarchy-tachyon-screensaver` | Supervisor: opens a fullscreen foot window on every monitor (font sized per monitor so ~80 rows fit), runs the player in each, closes them all together |
 | `lib/player.py` | Effect, dance and dissolve loop. Stdlib only |
 | `lib/build.py` | GIF to ASCII frames (needs numpy). Writes `frames.json.gz` |
-| `lib/frames.json.gz` | Prebuilt: 90 frames, 103x72 cells, 30 fps |
+| `lib/frames.json.gz` | Generated locally from the GIF: 90 frames, 103x72 cells, 30 fps; not tracked in Git |
 | `lib/agnes_tachyon_dance.gif` | Source animation |
 | `lib/idle_hook.py` | Clones `omarchy.idle` and points it at this screensaver (`add` / `remove`) |
 | `lib/menu_hook.py` | Adds/removes the System > Screensaver menu override in `omarchy-menu.jsonc` |
-| `extras/omarchy-gif-screensaver` | First attempt: the plain GIF fullscreen via mpv with a blurred fill |
 
 ## How it works
 
