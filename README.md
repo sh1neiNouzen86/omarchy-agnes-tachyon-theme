@@ -2,6 +2,8 @@
 
 A dark Omarchy theme inspired by Agnes Tachyon from Uma Musume: Pretty Derby, with warm red accents, a near-black background, and cool blue highlights.
 
+![Agnes Tachyon theme shown on an Omarchy desktop](preview.webp)
+
 ## Palette
 
 - Background: `#0d0807`
