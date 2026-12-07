@@ -12,5 +12,9 @@ if ! command -v mpv >/dev/null 2>&1; then
   echo "play-event requires mpv" >&2
   exit 1
 fi
-dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-exec mpv --no-config --no-video --really-quiet -- "$dir/$clip"
+path=${XDG_DATA_HOME:-$HOME/.local/share}/agnes-tachyon/sounds/$clip
+if [[ ! -s $path ]]; then
+  echo "Missing $path. Run the theme's ./setup-assets first." >&2
+  exit 1
+fi
+exec mpv --no-config --no-video --really-quiet -- "$path"

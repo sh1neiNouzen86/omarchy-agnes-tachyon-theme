@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -u
+
+# Installed as a theme-set hook; also accepts --setup for the first download.
+[[ ${1:-} == agnes-tachyon || ${1:-} == --setup ]] || exit 0
+if [[ ${1:-} == agnes-tachyon ]]; then
+  log_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agnes-tachyon
+  mkdir -p -- "$log_dir" || exit 1
+  "$0" --setup </dev/null >>"$log_dir/assets.log" 2>&1 &
+  exit 0
+fi
+wall_dir=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/backgrounds/agnes-tachyon
+sound_dir=${XDG_DATA_HOME:-$HOME/.local/share}/agnes-tachyon/sounds
+mkdir -p -- "$wall_dir" "$sound_dir" || exit 1
+command -v curl >/dev/null && command -v file >/dev/null || { echo 'Asset download requires curl and file' >&2; exit 1; }
+
+failed=0
+first_new_wallpaper=
+download() {
+  local url=$1 dest=$2 expected=$3 tmp mime
+  [[ -s $dest ]] && return 0
+  tmp=$(mktemp "${dest}.tmp.XXXXXX") || { failed=1; return; }
+  if curl -fsSL --connect-timeout 10 --max-time 90 --retry 2 "$url" -o "$tmp" &&
+     mime=$(file -b --mime-type "$tmp") && [[ $mime == "$expected" ]]; then
+    mv -n -- "$tmp" "$dest"
+    rm -f -- "$tmp"
+    if [[ $expected == image/jpeg && -z $first_new_wallpaper ]]; then first_new_wallpaper=$dest; fi
+  else
+    echo "Could not download valid $expected: $url" >&2
+    rm -f -- "$tmp"
+    failed=1
+  fi
+}
+
+base=https://server.wallpaperalchemy.com/storage/wallpapers
+for id in 8820 8950 8927 8937 8940 8944; do
+  case $id in 8820|8950) slug=agnes-tachyon-umamusume-pretty-derby-4k-anime-wallpaper ;; *) slug=agnes-tachyon-umamusume-pretty-derby-4k-wallpaper ;; esac
+  download "$base/$id/$slug.jpeg" "$wall_dir/agnes-tachyon-$id.jpg" image/jpeg
+done
+base=https://uma.0xcjy.top/data/audio/1032/character_system_text/1032
+download "$base/snd_voi_outgame_103200/15.mp3" "$sound_dir/curious.mp3" audio/mpeg
+download "$base/snd_voi_outgame_103203/0.mp3" "$sound_dir/research.mp3" audio/mpeg
+download "$base/snd_voi_outgame_103201/0.mp3" "$sound_dir/interesting.mp3" audio/mpeg
+
+# Theme-set runs after Omarchy selects a background. Show the newly downloaded
+# artwork on first setup only, and only if this theme is still active.
+if [[ -n $first_new_wallpaper && $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2>/dev/null) == agnes-tachyon ]]; then
+  omarchy theme bg set "$first_new_wallpaper" || echo 'Downloaded wallpapers, but could not select one.' >&2
+fi
+exit "$failed"

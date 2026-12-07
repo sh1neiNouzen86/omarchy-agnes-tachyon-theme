@@ -19,6 +19,15 @@ omarchy theme install https://github.com/sh1neiNouzen86/omarchy-agnes-tachyon-th
 
 The installer applies the theme after cloning.
 
+Download the wallpapers and event sounds and install the theme-set download hook:
+
+```sh
+cd ~/.config/omarchy/themes/agnes-tachyon
+./setup-assets
+```
+
+The hook downloads missing files on later theme switches. Wallpapers go in `~/.config/omarchy/backgrounds/agnes-tachyon/` and sounds in `~/.local/share/agnes-tachyon/sounds/`; existing files are preserved. Downloads require `curl` and `file`, and need the source websites to be available. Hook errors are recorded in `~/.local/state/agnes-tachyon/assets.log`. The theme installer does not run this setup automatically.
+
 ## Optional screensaver
 
 The complete Tachyon ASCII screensaver project is in [screensaver/](screensaver/README.md). It is installed separately from the theme:
@@ -35,8 +44,8 @@ The source GIF and generated ASCII frames are included. The animation's original
 
 ## Optional event sounds
 
-Three game voice clips and a small event player are in [sounds/](sounds/README.md). Preview them with `sounds/play-event notification`, `sounds/play-event success`, or `sounds/play-event attention` (requires `mpv`). The theme does not automatically attach them to desktop notifications. Source and rights information is in the sounds README.
+Three game voice clips are downloaded by `./setup-assets`; the event player is in [sounds/](sounds/README.md). Preview them with `sounds/play-event notification`, `sounds/play-event success`, or `sounds/play-event attention` (requires `mpv`). The theme does not automatically attach them to desktop notifications. Source and rights information is in the sounds README.
 
 ## Wallpapers
 
-The local wallpaper candidates are excluded from Git pending verification of their redistribution permissions. See [ATTRIBUTION.md](ATTRIBUTION.md) for their sources. Add only artwork that you have permission to redistribute to `backgrounds/` before publishing.
+Wallpapers are downloaded from their original hosts and are not included in the repository. See [ATTRIBUTION.md](ATTRIBUTION.md) for the sources and rights note.

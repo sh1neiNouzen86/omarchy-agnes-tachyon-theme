@@ -1,6 +1,6 @@
 # Tachyon event sounds
 
-Three short Japanese voice clips attributed to Agnes Tachyon in *Umamusume: Pretty Derby*, voiced by Sumire Uesaka. The audio was downloaded from the [UMA Voice Archive](https://uma.0xcjy.top/); its [public source repository](https://github.com/0xcjy/uma-audio) describes the archive as game voice audio. The recordings are game assets, not original audio from the archive's GitHub code repository. Rights belong to their respective holders; permission to redistribute has not been verified.
+Three short Japanese voice clips attributed to Agnes Tachyon in *Umamusume: Pretty Derby*, voiced by Sumire Uesaka. `../setup-assets` downloads them from the [UMA Voice Archive](https://uma.0xcjy.top/); its [public source repository](https://github.com/0xcjy/uma-audio) describes the archive as game voice audio. The recordings are game assets, not original audio from the archive's GitHub code repository. Rights belong to their respective holders; permission to redistribute has not been verified.
 
 | Event | Clip | Japanese | Approximate meaning | Archive source |
 | --- | --- | --- | --- | --- |
@@ -10,6 +10,6 @@ Three short Japanese voice clips attributed to Agnes Tachyon in *Umamusume: Pret
 
 ## Preview and use
 
-Requires `mpv`. From this directory, run `./play-event notification`, `./play-event success`, or `./play-event attention`. Other scripts can call the same command for a matching event.
+First run `../setup-assets` to download the clips. Requires `mpv`. From this directory, run `./play-event notification`, `./play-event success`, or `./play-event attention`. Other scripts can call the same command for a matching event.
 
 This is an opt-in event mapping, not an automatic notification integration. Installing the theme does not connect it to Omarchy's notification daemon or change desktop settings. A notification integration still needs to respect notification silencing and sound-suppression hints before calling the player.
