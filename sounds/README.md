@@ -10,6 +10,6 @@ Three short Japanese voice clips attributed to Agnes Tachyon in *Umamusume: Pret
 
 ## Preview and use
 
-First run `../setup-assets` to download the clips. Requires `mpv`. From this directory, run `./play-event notification`, `./play-event success`, or `./play-event attention`. Other scripts can call the same command for a matching event.
+First run `../setup-assets` to download the clips. Requires `mpv`. With Agnes Tachyon active, run `./play-event notification`, `./play-event success`, or `./play-event attention` from this directory. Other scripts can call the same command for a matching event. The player exits silently when another theme is active, so a caller can remain installed across theme switches. A clip already playing can finish.
 
 This is an opt-in event mapping, not an automatic notification integration. Installing the theme does not connect it to Omarchy's notification daemon or change desktop settings. A notification integration still needs to respect notification silencing and sound-suppression hints before calling the player.

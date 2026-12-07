@@ -8,6 +8,11 @@ case "${1:-}" in
   *) echo "Usage: play-event {notification|success|attention}" >&2; exit 2 ;;
 esac
 
+# A notification hook may remain installed after switching themes. Only play
+# Tachyon's sounds while her theme is active.
+theme_file=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name
+[[ $(cat "$theme_file" 2>/dev/null) == agnes-tachyon ]] || exit 0
+
 if ! command -v mpv >/dev/null 2>&1; then
   echo "play-event requires mpv" >&2
   exit 1
