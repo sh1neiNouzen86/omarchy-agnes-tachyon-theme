@@ -11,8 +11,12 @@ if [[ ${1:-} == agnes-tachyon ]]; then
 fi
 wall_dir=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/backgrounds/agnes-tachyon
 sound_dir=${XDG_DATA_HOME:-$HOME/.local/share}/agnes-tachyon/sounds
-mkdir -p -- "$wall_dir" "$sound_dir" || exit 1
-command -v curl >/dev/null && command -v file >/dev/null || { echo 'Asset download requires curl and file' >&2; exit 1; }
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agnes-tachyon
+mkdir -p -- "$wall_dir" "$sound_dir" "$state_dir" || exit 1
+command -v curl >/dev/null && command -v file >/dev/null && command -v flock >/dev/null || { echo 'Asset download requires curl, file, and flock' >&2; exit 1; }
+# An existing hook may start at the same time as setup after a reinstall.
+exec 9>"$state_dir/assets.lock"
+flock 9 || exit 1
 
 failed=0
 first_new_wallpaper=

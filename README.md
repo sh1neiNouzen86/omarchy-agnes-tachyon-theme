@@ -13,22 +13,20 @@ The foreground has 16.3:1 contrast against the background; the accent and palett
 
 ## Installation
 
-Install the theme with:
+Install the theme, download its wallpapers and sounds, and install the theme-set hook with one command:
 
 ```sh
-omarchy theme install https://github.com/sh1neiNouzen86/omarchy-agnes-tachyon-theme.git
+omarchy theme install https://github.com/sh1neiNouzen86/omarchy-agnes-tachyon-theme.git && "$HOME/.config/omarchy/themes/agnes-tachyon/setup-assets"
 ```
 
-The installer applies the theme after cloning.
-
-Download the wallpapers and event sounds and install the theme-set download hook:
+Omarchy applies the theme after cloning. Its theme installer does not run scripts from theme repositories, so the command explicitly runs `setup-assets` after installation. If you install through the menu instead, run this once afterward:
 
 ```sh
 cd ~/.config/omarchy/themes/agnes-tachyon
 ./setup-assets
 ```
 
-The hook downloads missing files on later theme switches. Wallpapers go in `~/.config/omarchy/backgrounds/agnes-tachyon/` and sounds in `~/.local/share/agnes-tachyon/sounds/`; existing files are preserved. Downloads require `curl` and `file`, and need the source websites to be available. Hook errors are recorded in `~/.local/state/agnes-tachyon/assets.log`. The theme installer does not run this setup automatically.
+The hook downloads missing files on later theme switches. Wallpapers go in `~/.config/omarchy/backgrounds/agnes-tachyon/` and sounds in `~/.local/share/agnes-tachyon/sounds/`; existing files are preserved. Downloads require `curl`, `file`, and `flock`, and need the source websites to be available. Hook errors are recorded in `~/.local/state/agnes-tachyon/assets.log`. If a download fails, run `./setup-assets` again to retry missing files.
 
 ## Optional screensaver
 
