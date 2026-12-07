@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  notification) clip=curious.mp3 ;;
+  success) clip=research.mp3 ;;
+  attention) clip=interesting.mp3 ;;
+  *) echo "Usage: play-event {notification|success|attention}" >&2; exit 2 ;;
+esac
+
+if ! command -v mpv >/dev/null 2>&1; then
+  echo "play-event requires mpv" >&2
+  exit 1
+fi
+dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+exec mpv --no-config --no-video --really-quiet -- "$dir/$clip"

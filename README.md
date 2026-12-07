@@ -33,6 +33,10 @@ To use it for idle and the System menu, run `make hook`; `make unhook` restores 
 
 The source GIF and generated ASCII frames are included. The animation's original creator and redistribution terms have not yet been identified.
 
+## Optional event sounds
+
+Three game voice clips and a small event player are in [sounds/](sounds/README.md). Preview them with `sounds/play-event notification`, `sounds/play-event success`, or `sounds/play-event attention` (requires `mpv`). The theme does not automatically attach them to desktop notifications. Source and rights information is in the sounds README.
+
 ## Wallpapers
 
 The local wallpaper candidates are excluded from Git pending verification of their redistribution permissions. See [ATTRIBUTION.md](ATTRIBUTION.md) for their sources. Add only artwork that you have permission to redistribute to `backgrounds/` before publishing.
