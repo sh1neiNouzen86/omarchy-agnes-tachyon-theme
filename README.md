@@ -9,6 +9,8 @@ A dark Omarchy theme inspired by Agnes Tachyon from Uma Musume: Pretty Derby, wi
 - Accent: `#e8402e`
 - Selection: `#3d1a14`
 
+The foreground has 16.3:1 contrast against the background; the accent and palette colors each exceed 3:1. The palette and downloaded wallpapers were checked with `omarchy agent look theme` (no problems).
+
 ## Installation
 
 Install the theme with:
