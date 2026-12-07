@@ -46,7 +46,7 @@ The source GIF and generated ASCII frames are included. The animation's original
 
 ## Optional event sounds
 
-Three game voice clips are downloaded by `./setup-assets`; the event player is in [sounds/](sounds/README.md). Preview them while Agnes Tachyon is active with `sounds/play-event notification`, `sounds/play-event success`, or `sounds/play-event attention` (requires `mpv`). The player stays silent when another theme is active. The theme does not automatically attach it to desktop notifications. Source and rights information is in the sounds README.
+Three game voice clips are downloaded by `./setup-assets`; the event player is in [sounds/](sounds/README.md). Setup also attaches the notification sound to desktop popups by cloning Omarchy's notification service and restarting the shell. The sound only plays while Agnes Tachyon is active. See the sounds README for previews, removal, and update limitations.
 
 ## Wallpapers
 

@@ -22,4 +22,15 @@ if [[ ! -s $path ]]; then
   echo "Missing $path. Run the theme's ./setup-assets first." >&2
   exit 1
 fi
+
+# Play the first notification immediately and coalesce the rest of a burst.
+# The lock lasts at least two seconds and until the clip finishes.
+batch_setting=${XDG_CONFIG_HOME:-$HOME/.config}/agnes-tachyon/notification-batching
+if [[ $1 == notification && $(cat "$batch_setting" 2>/dev/null || :) != off ]]; then
+  lock_dir=${XDG_RUNTIME_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/agnes-tachyon}
+  mkdir -p -- "$lock_dir"
+  exec 9>"$lock_dir/agnes-tachyon-notification.lock"
+  flock -n 9 || exit 0
+  (sleep 2) &
+fi
 exec mpv --no-config --no-video --really-quiet -- "$path"

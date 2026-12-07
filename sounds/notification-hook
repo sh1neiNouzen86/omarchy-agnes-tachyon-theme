@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Install or remove the Tachyon sound hook in an Omarchy notification clone."""
+import getpass
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+home = Path.home()
+plugin = home / '.config/omarchy/plugins' / (getpass.getuser() + '.notifications')
+service = plugin / 'Service.qml'
+player = home / '.local/share/agnes-tachyon/play-event'
+marker = '    // Agnes Tachyon notification sound hook\n'
+anchor = '    service.showRow(row)\n'
+patch = marker + '''    var soundHints = notification.hints || {}
+    if (!known && !previous && !doNotDisturb &&
+        soundHints["suppress-sound"] !== true && soundHints["suppress-sound"] !== 1) {
+      Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/agnes-tachyon/play-event", "notification"])
+    }
+'''
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+if len(sys.argv) != 2 or sys.argv[1] not in ('install', 'remove'):
+    sys.exit('Usage: notification-hook {install|remove}')
+
+if sys.argv[1] == 'install':
+    if service.exists() and marker not in service.read_text():
+        sys.exit(f'{service} already exists and is not managed by this hook; refusing to overwrite it')
+    if not service.exists():
+        run('omarchy', 'plugin', 'clone', 'omarchy.notifications')
+    text = service.read_text()
+    if marker not in text:
+        if text.count(anchor) != 1:
+            sys.exit('Notification service changed upstream; cannot safely install the sound hook')
+        text = text.replace(anchor, patch + anchor)
+        player.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(__file__).with_name('play-event'), player)
+        service.write_text(text)
+        run('omarchy', 'restart', 'shell')
+    else:
+        player.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(__file__).with_name('play-event'), player)
+    print('Tachyon notification sounds installed.')
+else:
+    if service.exists():
+        text = service.read_text()
+        if marker in text:
+            if text.count(patch) != 1:
+                sys.exit('Sound hook was modified; remove it manually from ' + str(service))
+            service.write_text(text.replace(patch, ''))
+            run('omarchy', 'restart', 'shell')
+    player.unlink(missing_ok=True)
+    print('Tachyon notification sound hook removed; notification clone retained.')

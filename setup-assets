@@ -3,3 +3,4 @@ set -euo pipefail
 dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 omarchy hook install theme-set "$dir/hooks/agnes-tachyon-assets"
 "$dir/hooks/agnes-tachyon-assets" --setup
+"$dir/sounds/notification-hook" install
