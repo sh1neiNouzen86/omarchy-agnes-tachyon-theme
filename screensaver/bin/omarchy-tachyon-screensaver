@@ -1,0 +1,92 @@
+#!/bin/bash
+# ASCII Tachyon screensaver: ttfx builds her out of text, then she dances like the GIF.
+# One fullscreen window per monitor; any key or mouse click on any of them closes them all.
+# Leaves Omarchy's own screensaver and branding untouched.
+#
+#   omarchy-tachyon-screensaver [force]    start (honours `omarchy toggle screensaver` unless "force")
+#
+# Rebuild the frames after changing the GIF (from the project directory):
+#   make frames install
+
+set -euo pipefail
+
+DIR=$HOME/.local/share/tachyon-ascii
+SELF=$(readlink -f "${BASH_SOURCE[0]}")
+APP_ID=tachyon-screensaver
+WINDOWS="^foot .*--app-id=$APP_ID"
+
+# Runs unattended from the idle service, so say what happened: `journalctl --user -t tachyon-screensaver`.
+log() { logger -t "$APP_ID" -- "$*" 2>/dev/null || true; }
+
+# Internal: one window, run by Hyprland on the monitor it was placed on.
+#   --window <font pixel size> <seed> [effect]
+if [[ ${1:-} == --window ]]; then
+  export TACHYON_SEED=$3
+  [[ -n ${4:-} ]] && export TACHYON_EFFECT=$4
+  exec foot --fullscreen --app-id="$APP_ID" --title="$APP_ID" \
+    -o pad=0x0 \
+    -o "font=JetBrainsMono Nerd Font:pixelsize=$2" \
+    -o colors-dark.background=000000 -o colors-dark.foreground=ffffff \
+    python3 "$DIR/player.py"
+fi
+
+# Honour `omarchy toggle screensaver`; pass "force" to run regardless.
+log "start pid=$$ parent=$(ps -o comm= -p "$PPID" 2>/dev/null) args='$*'"
+if [[ ${1:-} != force ]] && omarchy-toggle-enabled screensaver-off 2>/dev/null; then
+  log "exit: screensaver toggled off"
+  exit 0
+fi
+
+# One supervisor at a time, and none if windows are already up.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/$APP_ID.lock"
+if ! flock -n 9; then
+  log "exit: another supervisor holds the lock"
+  exit 0
+fi
+if existing=$(pgrep -fa "$WINDOWS"); then
+  log "exit: windows already up: ${existing//$'\n'/ | }"
+  exit 0
+fi
+
+ORIGINAL=$(hyprctl monitors -j | jq -r '(map(select(.focused))[0] // .[0]).name')
+SEED=$RANDOM
+count=0
+
+# Open a window on every active monitor. The font is sized per monitor so about 80 rows fit
+# (she needs 72); a monitor too small for her just goes black.
+while IFS=$'\t' read -r name height scale; do
+  px=$(awk -v h="$height" -v s="$scale" 'BEGIN { p = int(h / s / 80 / 1.4); if (p < 4) p = 4; print p }')
+  reply=$(hyprctl dispatch "hl.dsp.exec_cmd(\"$SELF --window $px $SEED ${TACHYON_EFFECT:-}\", { monitor = \"$name\", fullscreen = true })" 2>&1) || true
+  if [[ $reply == ok ]]; then
+    count=$((count + 1))
+  else
+    echo "tachyon-screensaver: could not open a window on $name: $reply" >&2
+  fi
+done < <(hyprctl monitors -j | jq -r '.[] | select(.disabled | not)
+  | [.name, (if (.transform % 2) == 1 then .width else .height end), .scale] | @tsv')
+
+windows() { pgrep -fc "$WINDOWS" || true; }
+stop_all() { pkill -f "$WINDOWS" 2>/dev/null || true; }
+trap 'log "exit: got a signal"; stop_all; exit 0' TERM HUP INT
+log "opened $count window(s), seed $SEED"
+
+# Wait for the windows to appear, then stay until any one of them closes (a key press or click
+# there), and take the rest down with it.
+for _ in $(seq 40); do
+  [[ $(windows) -ge $count ]] && break
+  sleep 0.1
+done
+# If a window never opened, carry on with the ones that did.
+count=$(windows)
+if [[ $count -eq 0 ]]; then
+  log "exit: no window came up"
+  exit 0
+fi
+while [[ $(windows) -ge $count ]]; do
+  sleep 0.25
+done
+log "a window closed (now $(windows) of $count); closing the rest"
+stop_all
+
+# The windows took focus with them; give it back.
+hyprctl dispatch "hl.dsp.focus({ monitor = \"$ORIGINAL\" })" >/dev/null 2>&1 || true

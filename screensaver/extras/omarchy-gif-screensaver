@@ -1,0 +1,36 @@
+#!/bin/bash
+# Fullscreen looping GIF screensaver (Agnes Tachyon) played with mpv.
+# Any key or mouse click exits. Leaves Omarchy's own screensaver and branding untouched.
+# Usage: omarchy-gif-screensaver [path/to/file.gif]
+
+set -euo pipefail
+
+GIF=${1:-$HOME/.config/omarchy/branding/screensaver.gif}
+[[ -f $GIF ]] || { echo "No GIF at $GIF" >&2; exit 1; }
+
+# Already running? Do nothing.
+pgrep -f "mpv.*--title=gif-screensaver" >/dev/null && exit 0
+
+# Size the canvas to the focused monitor: the GIF fills the height and a blurred,
+# enlarged copy of itself fills the sides, so there are no black bars.
+read -r W H < <(hyprctl monitors -j | jq -r '(map(select(.focused))[0] // .[0]) | "\(.width) \(.height)"')
+W=$(( W / 2 * 2 )); H=$(( H / 2 * 2 ))
+
+input_conf=$(mktemp)
+trap 'rm -f "$input_conf"' EXIT
+cat >"$input_conf" <<'CONF'
+MBTN_LEFT quit
+MBTN_RIGHT quit
+MBTN_MID quit
+ANY_UNMAPPED quit
+CONF
+
+exec mpv "$GIF" \
+  --title=gif-screensaver \
+  --fullscreen --no-border --ontop \
+  --loop-file=inf --no-audio \
+  --no-osc --osd-level=0 --no-input-default-bindings --input-conf="$input_conf" \
+  --stop-screensaver=no \
+  --cursor-autohide=200 \
+  --really-quiet \
+  --lavfi-complex="[vid1]split=2[bg][fg];[bg]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=40:2[bgb];[fg]scale=-2:${H}:flags=lanczos[fgs];[bgb][fgs]overlay=(W-w)/2:0[vo]"

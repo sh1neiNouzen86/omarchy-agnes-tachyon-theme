@@ -19,6 +19,20 @@ omarchy theme install https://github.com/sh1neiNouzen86/omarchy-agnes-tachyon-th
 
 The installer applies the theme after cloning.
 
+## Optional screensaver
+
+The complete Tachyon ASCII screensaver project is in [screensaver/](screensaver/README.md). It is installed separately from the theme:
+
+```sh
+cd ~/.config/omarchy/themes/agnes-tachyon/screensaver
+make install
+make run
+```
+
+To use it for idle and the System menu, run `make hook`; `make unhook` restores the standard behavior. Read the screensaver README first: hooking clones and changes the idle plugin and restarts the shell.
+
+The source GIF and generated ASCII frames are included. The animation's original creator and redistribution terms have not yet been identified.
+
 ## Wallpapers
 
 The local wallpaper candidates are excluded from Git pending verification of their redistribution permissions. See [ATTRIBUTION.md](ATTRIBUTION.md) for their sources. Add only artwork that you have permission to redistribute to `backgrounds/` before publishing.
