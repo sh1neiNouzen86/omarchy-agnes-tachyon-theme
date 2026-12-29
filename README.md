@@ -51,3 +51,7 @@ Three game voice clips are downloaded by `./setup-assets`; the event player is i
 ## Wallpapers
 
 Wallpapers are downloaded from their original hosts and are not included in the repository. See [ATTRIBUTION.md](ATTRIBUTION.md) for the sources and rights note.
+
+## License
+
+Code and configuration written for this repository are under [MITNC-1.0](LICENSE). Third-party artwork, audio, game characters and other third-party material are not covered and remain with their rights holders.
